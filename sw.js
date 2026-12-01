@@ -1,5 +1,5 @@
 /* Service worker: la app funciona sin internet. Con internet siempre toma la versión más reciente. */
-const CACHE = "ensamble-mazas-v1";
+const CACHE = "ensamble-mazas-v2";
 const ARCHIVOS = ["./", "./index.html", "./app.js", "./calculo.js", "./logo.js", "./manifest.webmanifest",
   "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 

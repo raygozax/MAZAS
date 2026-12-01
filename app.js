@@ -50,6 +50,7 @@
     $("#logo").src = window.LOGO_LETRAS;
     $("#nota-mat").textContent = CM.NOTA_MATERIAL;
     $("#ver").textContent = "v" + CM.VERSION;
+    $("#ver2").textContent = "Versión " + CM.VERSION + ".";
     opciones($("#sel-tipo"), [""].concat(CM.TIPOS_MAZA));
     opciones($("#sel-cal"), CM.CALENTAMIENTO);
     opciones($("#sel-res"), CM.RESULTADOS_ENSAMBLE);
@@ -391,6 +392,8 @@
     cerrarModal("m-nombre");
   }
 
+  function acerca() { $("#m-acerca").classList.add("on"); }
+
   function todoSi() { CM.CHECKLIST.forEach(function (c) { datos.checklist[c[0]].estado = "Sí"; }); pintarCheck(); recalc(); }
 
   // ------------------------------------------------------------ inicio
@@ -406,6 +409,6 @@
 
   window.App = { nueva: nueva, guardar: guardar, verReporte: verReporte, cerrarReporte: cerrarReporte, compartirReporte: compartirReporte,
     imprimirReporte: imprimirReporte, resumenWhatsApp: resumenWhatsApp, exportar: exportar, pedirNombre: pedirNombre,
-    guardarNombre: guardarNombre, cerrarModal: cerrarModal, todoSi: todoSi, _estado: function () { return { datos: datos, res: res, id: idActual }; } };
+    guardarNombre: guardarNombre, cerrarModal: cerrarModal, todoSi: todoSi, acerca: acerca, _estado: function () { return { datos: datos, res: res, id: idActual }; } };
   document.addEventListener("DOMContentLoaded", iniciar);
 })();

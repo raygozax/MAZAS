@@ -246,9 +246,10 @@ nav button.on { color:var(--azul); }
     <div class="tarjeta">
       <h2>Configuración</h2>
       <button style="width:100%" onclick="App.pedirNombre(true)">Cambiar mi nombre</button>
+      <button style="width:100%;margin-top:8px" onclick="App.acerca()">Acerca de</button>
       <p class="mini">Los datos se guardan solo en este teléfono. Exporte con frecuencia para no perderlos si se borran los datos del navegador.</p>
     </div>
-    <p class="pie">Ensamble de Mazas (teléfono) · <span id="ver"></span><br>Derechos reservados M3M / Atradium 2026</p>
+    <p class="pie">Ensamble de Mazas (teléfono) · <span id="ver"></span><br>Derechos reservados M3M / Atradium 2026<br>Designed by Raygoza</p>
   </section>
 </main>
 
@@ -276,6 +277,17 @@ nav button.on { color:var(--azul); }
     <p id="conf-txt"></p>
     <div class="botones"><button onclick="App.cerrarModal('m-conf')">Cancelar</button>
       <button class="pri" id="conf-ok">Aceptar</button></div>
+  </div>
+</div>
+
+<div class="modal" id="m-acerca">
+  <div class="caja">
+    <h2>Ensamble de Mazas 3M</h2>
+    <p style="margin-top:0">Captura de ajustes de flecha y presiones de ensamble en frío según el Procedimiento para ensamble en frío de mazas 3M (I-MA-08). <span id="ver2"></span></p>
+    <p><b>Créditos de cálculos:</b><br>Ing. Eduardo Tobalina<br>Ing. Julio Morales<br>Ing. José Luis Raygoza</p>
+    <p>Derechos reservados M3M / Atradium 2026.</p>
+    <p style="color:#1f4e79;font-weight:700">Designed by Raygoza</p>
+    <div class="botones"><button class="pri" onclick="App.cerrarModal('m-acerca')">Cerrar</button></div>
   </div>
 </div>
 

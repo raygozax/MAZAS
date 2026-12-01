@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#081613">
+<meta name="description" content="Captura de ajustes y presiones de ensamble en frío de mazas (I-MA-08)">
+<title>Ensamble de Mazas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root { --azul:#1f4e79; --oscuro:#081613; --amarillo:#fff7c2; --gris:#eef3f8; --borde:#c9d3de;
+        --verde:#2e9d4f; --rojo:#d64545; --naranja:#e08a1e; --texto:#1c2430; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin:0; padding:0; background:#f4f6f9; color:var(--texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size:16px; }
+header { position:sticky; top:0; z-index:20; background:#fff; border-bottom:1px solid var(--borde);
+  padding: calc(env(safe-area-inset-top) + 6px) 12px 6px; display:flex; align-items:center; gap:10px; }
+header img { height:22px; }
+header .tit { font-size:13px; color:var(--azul); font-weight:700; line-height:1.1; flex:1; }
+header .usr { font-size:12px; color:#555; max-width:40%; text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.acciones { position:sticky; top:calc(env(safe-area-inset-top) + 41px); z-index:19; display:flex; gap:8px;
+  padding:8px 12px; background:#f4f6f9; border-bottom:1px solid #e3e8ee; }
+.acciones button { flex:1; }
+main { padding: 10px 12px calc(env(safe-area-inset-bottom) + 86px); max-width: 760px; margin: 0 auto; }
+.vista { display:none; } .vista.activa { display:block; }
+.tarjeta { background:#fff; border:1px solid var(--borde); border-radius:12px; padding:12px; margin-bottom:12px; }
+.tarjeta h2 { margin:0 0 10px; font-size:16px; color:var(--azul); }
+.tarjeta h3 { margin:12px 0 6px; font-size:14px; color:#444; }
+label.c { display:block; font-size:13px; color:#444; margin:8px 0 3px; }
+input, select, textarea { width:100%; font-size:17px; padding:10px; border:1px solid var(--borde); border-radius:8px;
+  background:var(--amarillo); color:var(--texto); font-family:inherit; }
+input[readonly] { background:var(--gris); }
+textarea { min-height:70px; resize:vertical; }
+.fila2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.fila4 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+button { font-family:inherit; font-size:15px; font-weight:600; border-radius:10px; border:1px solid var(--azul);
+  background:#fff; color:var(--azul); padding:11px 10px; }
+button.pri { background:var(--azul); color:#fff; }
+button.peligro { border-color:var(--rojo); color:var(--rojo); }
+button:active { opacity:.75; }
+.seg { display:flex; border:1px solid var(--azul); border-radius:10px; overflow:hidden; }
+.seg button { flex:1; border:none; border-radius:0; padding:10px 6px; font-size:14px; }
+.seg button + button { border-left:1px solid var(--azul); }
+.seg button.on { background:var(--azul); color:#fff; }
+.res { display:grid; grid-template-columns: repeat(2, 1fr); gap:6px; margin-top:10px; }
+.res div { background:var(--gris); border-radius:8px; padding:6px 8px; }
+.res small { display:block; font-size:11px; color:#5a6573; }
+.res b { font-size:17px; }
+.res .grande b { font-size:20px; color:var(--azul); }
+.chip { display:inline-block; padding:3px 10px; border-radius:20px; font-size:13px; font-weight:700; }
+.DENTRO { background:#c9ebd2; color:#1d6b35; } .ARRIBA { background:#f6c9c9; color:#a32020; } .ABAJO { background:#f8dfb8; color:#8a5200; }
+.ajuste-tit { display:flex; justify-content:space-between; align-items:center; }
+.ajuste-tit h2 { margin:0; }
+details summary { cursor:pointer; color:var(--azul); font-weight:600; font-size:14px; margin-top:12px; }
+.grandes { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.grandes div { background:var(--gris); border-radius:10px; padding:10px; text-align:center; }
+.grandes small { display:block; color:#5a6573; font-size:12px; }
+.grandes b { font-size:24px; color:var(--azul); }
+.banner-res { margin-top:10px; padding:14px; border-radius:10px; text-align:center; font-size:20px; font-weight:800; background:var(--gris); }
+.banner-res.DENTRO { background:#c9ebd2; color:#1d6b35; }
+.banner-res.ARRIBA_DEL_MÁXIMO { background:#f6c9c9; color:#a32020; }
+.banner-res.ABAJO_DEL_MÍNIMO { background:#f8dfb8; color:#8a5200; }
+.esperada { text-align:center; font-size:14px; color:#444; margin-top:6px; }
+table.marcas { width:100%; border-collapse:collapse; font-size:14px; }
+table.marcas th { font-size:12px; color:#5a6573; font-weight:600; text-align:center; padding:4px 2px; }
+table.marcas td { text-align:center; padding:4px 2px; border-top:1px solid #e3e8ee; }
+table.marcas input { padding:7px 4px; font-size:15px; text-align:center; }
+.r-DENTRO { color:var(--verde); font-weight:700; } .r-ARRIBA { color:var(--rojo); font-weight:700; } .r-ABAJO { color:var(--naranja); font-weight:700; }
+.grafica { width:100%; border:1px solid #e3e8ee; border-radius:8px; overflow:hidden; background:#fff; }
+.grafica svg { width:100%; height:auto; display:block; }
+ul.avisos { padding-left:18px; margin:6px 0 0; font-size:14px; }
+ul.avisos li { margin-bottom:5px; }
+li.error { color:#c62828; font-weight:600; } li.aviso { color:#b26a00; font-weight:600; } li.info { color:#555; } li.ok { color:#2e7d32; font-weight:600; }
+.check { border-top:1px solid #e3e8ee; padding:10px 0; }
+.check:first-of-type { border-top:none; }
+.check p { margin:0 0 6px; font-size:14px; }
+.check .seg button { padding:8px 4px; }
+.check .seg button.on.si { background:var(--verde); } .check .seg button.on.no { background:var(--rojo); } .check .seg button.on.na { background:#777; }
+.check input { margin-top:6px; padding:7px; font-size:14px; background:#fff; }
+.guardado { border-top:1px solid #e3e8ee; padding:10px 0; }
+.guardado:first-child { border-top:none; }
+.guardado .t { font-weight:700; }
+.guardado .s { font-size:13px; color:#555; margin:2px 0 8px; }
+.guardado .b { display:flex; gap:6px; } .guardado .b button { flex:1; padding:8px 4px; font-size:13px; }
+.vacio { color:#777; text-align:center; padding:16px; }
+nav { position:fixed; bottom:0; left:0; right:0; z-index:20; display:flex; background:#fff; border-top:1px solid var(--borde);
+  padding-bottom: env(safe-area-inset-bottom); }
+nav button { flex:1; border:none; border-radius:0; background:none; color:#667; padding:8px 2px 9px; font-size:11px; font-weight:600; }
+nav button span { display:block; font-size:20px; line-height:1.2; }
+nav button.on { color:var(--azul); }
+.nota { border:2px solid #c62828; color:#c62828; border-radius:10px; padding:8px 10px; font-size:13px; font-weight:600; background:#fff3f3; }
+.pie { text-align:center; color:#889; font-size:12px; margin:16px 0 4px; }
+.modal { position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.45); display:none; align-items:center; justify-content:center; padding:16px; }
+.modal.on { display:flex; }
+.modal .caja { background:#fff; border-radius:14px; padding:18px; width:100%; max-width:420px; }
+.modal .caja h2 { margin-top:0; color:var(--azul); font-size:18px; }
+.modal .botones { display:flex; gap:8px; margin-top:14px; } .modal .botones button { flex:1; }
+#visor { position:fixed; inset:0; z-index:60; background:#fff; display:none; flex-direction:column; }
+#visor.on { display:flex; }
+#visor .barra { display:flex; gap:6px; padding: calc(env(safe-area-inset-top) + 8px) 8px 8px; border-bottom:1px solid var(--borde); flex-wrap:wrap; }
+#visor .barra button { flex:1; min-width:30%; padding:9px 4px; font-size:13px; }
+#visor iframe { flex:1; border:none; width:100%; }
+#aviso { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 78px); transform:translateX(-50%); z-index:70;
+  background:#222; color:#fff; padding:10px 16px; border-radius:20px; font-size:14px; display:none; max-width:90%; text-align:center; }
+.mini { font-size:12px; color:#666; margin-top:4px; }
+.esf { width:100%; border-collapse:collapse; font-size:13px; } .esf td, .esf th { padding:4px; text-align:center; border-top:1px solid #e3e8ee; }
+.esf th { font-size:11px; color:#5a6573; font-weight:600; }
+</style>
+</head>
+<body>
+<header>
+  <img id="logo" alt="Atradium">
+  <div class="tit">Ensamble<br>de mazas</div>
+  <div class="usr" id="usr"></div>
+</header>
+<div class="acciones">
+  <button onclick="App.nueva()">Nueva</button>
+  <button class="pri" onclick="App.guardar()">Guardar</button>
+  <button onclick="App.verReporte()">Reporte</button>
+</div>
+
+<main>
+  <!-- DATOS -->
+  <section class="vista activa" id="v-datos">
+    <div class="tarjeta">
+      <h2>Datos de la orden</h2>
+      <div class="fila2">
+        <div><label class="c">O.T.</label><input data-k="ot" autocomplete="off"></div>
+        <div><label class="c">Fecha</label><input type="date" data-k="fecha" data-fecha="1"></div>
+      </div>
+      <label class="c">Cliente</label><input data-k="cliente" autocomplete="off">
+      <div class="fila2">
+        <div><label class="c">Camisa No.</label><input data-k="camisa" autocomplete="off"></div>
+        <div><label class="c">Flecha No.</label><input data-k="flecha" autocomplete="off"></div>
+      </div>
+      <label class="c">Tipo de maza</label><select data-k="tipo" id="sel-tipo"></select>
+    </div>
+    <div class="tarjeta">
+      <h2>Configuración del ensamble</h2>
+      <label class="c">Interferencia por pulgada de diámetro</label>
+      <div class="seg" id="seg-interf">
+        <button data-v="0.0005">0.0005" Procedimiento</button>
+        <button data-v="0.0006">0.0006" Taller</button>
+      </div>
+      <div class="fila2">
+        <div><label class="c">Longitud de camisa (in)</label><input data-k="long_camisa" inputmode="decimal"></div>
+        <div><label class="c">Medida de flecha (in)</label><input data-k="medida_flecha" inputmode="decimal"></div>
+      </div>
+      <div class="fila2">
+        <div><label class="c">Long. a dar con presión</label><input id="o-lpres" readonly></div>
+        <div><label class="c">Long. total de flecha (in)</label><input data-k="long_total_flecha" inputmode="decimal"></div>
+      </div>
+      <div class="fila2">
+        <div><label class="c">Ø exterior del casco (in)</label><input data-k="diam_ext_casco" inputmode="decimal"></div>
+        <div><label class="c">Ajuste de las 4 marcas</label><select data-k="ajuste_marcas" id="sel-marcas"></select></div>
+      </div>
+      <p class="mini">Acepta decimales o fracciones (22-5/16).</p>
+    </div>
+    <div class="nota" id="nota-mat"></div>
+  </section>
+
+  <!-- AJUSTES -->
+  <section class="vista" id="v-ajustes">
+    <div class="tarjeta">
+      <h2>Número de ajustes</h2>
+      <div class="seg" id="seg-n"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div>
+      <p class="mini">Capture las 4 medidas del casco (vertical y horizontal). La flecha se maquina a la menor más la interferencia, tolerancia +0.000 / −0.001 in.</p>
+    </div>
+    <div id="cont-ajustes"></div>
+  </section>
+
+  <!-- PRESIÓN -->
+  <section class="vista" id="v-presion">
+    <div class="tarjeta">
+      <h2>Presión final esperada</h2>
+      <div class="grandes">
+        <div><small>MÁXIMA lb/plg²</small><b id="o-pmax">—</b><small id="o-tmax"></small></div>
+        <div><small>MÍNIMA lb/plg²</small><b id="o-pmin">—</b><small id="o-tmin"></small></div>
+      </div>
+      <p class="mini" id="o-real"></p>
+    </div>
+    <div class="tarjeta">
+      <h2>Durante el ensamble</h2>
+      <div class="fila2">
+        <div><label class="c">Faltan para el final (in)</label><input data-k="faltan" inputmode="decimal"></div>
+        <div><label class="c">Presión leída (lb/plg²)</label><input data-k="presion_leida" inputmode="decimal"></div>
+      </div>
+      <div class="banner-res" id="o-cres">—</div>
+      <div class="esperada" id="o-cesp"></div>
+    </div>
+    <div class="tarjeta">
+      <h2>Marcas del último escalón</h2>
+      <table class="marcas">
+        <thead><tr><th>Marca</th><th>Faltan</th><th>Mín.</th><th>Máx.</th><th>Lectura</th></tr></thead>
+        <tbody id="tb-marcas"></tbody>
+      </table>
+    </div>
+    <div class="tarjeta">
+      <h2>Gráfica</h2>
+      <div class="grafica" id="o-graf"></div>
+      <p class="mini">Gire el teléfono para verla más grande.</p>
+    </div>
+    <div class="tarjeta">
+      <h2>Esfuerzo tangencial en el casco</h2>
+      <div id="o-esf"></div>
+    </div>
+    <div class="tarjeta">
+      <h2>Revisión</h2>
+      <ul class="avisos" id="o-avisos"></ul>
+    </div>
+  </section>
+
+  <!-- CIERRE -->
+  <section class="vista" id="v-cierre">
+    <div class="tarjeta">
+      <h2>Lista de verificación</h2>
+      <div id="cont-check"></div>
+      <button style="width:100%;margin-top:6px" onclick="App.todoSi()">Marcar todo «Sí»</button>
+    </div>
+    <div class="tarjeta">
+      <h2>Cierre del ensamble</h2>
+      <label class="c">Supervisor capturó datos</label><input data-k="supervisor_captura" readonly>
+      <label class="c">Supervisor ensambló</label><input data-k="supervisor_ensamble">
+      <label class="c">Fecha de ensamble</label><input type="date" data-k="fecha_ensamble" data-fecha="1">
+      <label class="c">Revisó</label><input data-k="reviso">
+      <label class="c">Calentamiento</label><select data-k="calentamiento" id="sel-cal"></select>
+      <label class="c">Resultado</label><select data-k="resultado_ensamble" id="sel-res"></select>
+      <label class="c">Observaciones</label><textarea data-k="observaciones"></textarea>
+      <p class="mini">La lectura final real se captura en Presión → marca «Final».</p>
+    </div>
+  </section>
+
+  <!-- GUARDADOS -->
+  <section class="vista" id="v-guardados">
+    <div class="tarjeta">
+      <h2>Enviar a la PC</h2>
+      <p class="mini" style="margin-top:0">Genera un archivo con todas las capturas guardadas para agregarlas al historial del programa de PC (pestaña Historial → «Importar desde teléfono»).</p>
+      <button class="pri" style="width:100%" onclick="App.exportar()">Exportar capturas para PC</button>
+    </div>
+    <div class="tarjeta">
+      <h2>Capturas guardadas</h2>
+      <div id="cont-guardados"></div>
+    </div>
+    <div class="tarjeta">
+      <h2>Configuración</h2>
+      <button style="width:100%" onclick="App.pedirNombre(true)">Cambiar mi nombre</button>
+      <p class="mini">Los datos se guardan solo en este teléfono. Exporte con frecuencia para no perderlos si se borran los datos del navegador.</p>
+    </div>
+    <p class="pie">Ensamble de Mazas (teléfono) · <span id="ver"></span><br>Derechos reservados M3M / Atradium 2026</p>
+  </section>
+</main>
+
+<nav id="nav">
+  <button data-v="datos" class="on"><span>📋</span>Datos</button>
+  <button data-v="ajustes"><span>📏</span>Ajustes</button>
+  <button data-v="presion"><span>⏱️</span>Presión</button>
+  <button data-v="cierre"><span>✅</span>Cierre</button>
+  <button data-v="guardados"><span>📁</span>Guardados</button>
+</nav>
+
+<div class="modal" id="m-nombre">
+  <div class="caja">
+    <h2>Nombre del supervisor</h2>
+    <p class="mini" style="margin-top:0">Se usa en «Supervisor capturó datos» de cada captura.</p>
+    <input id="in-nombre" placeholder="Nombre completo" autocomplete="name">
+    <div class="botones"><button id="b-nombre-cancel" onclick="App.cerrarModal('m-nombre')">Cancelar</button>
+      <button class="pri" onclick="App.guardarNombre()">Guardar</button></div>
+  </div>
+</div>
+
+<div class="modal" id="m-conf">
+  <div class="caja">
+    <h2 id="conf-tit"></h2>
+    <p id="conf-txt"></p>
+    <div class="botones"><button onclick="App.cerrarModal('m-conf')">Cancelar</button>
+      <button class="pri" id="conf-ok">Aceptar</button></div>
+  </div>
+</div>
+
+<div id="visor">
+  <div class="barra">
+    <button class="pri" onclick="App.compartirReporte()">Compartir (WhatsApp / correo)</button>
+    <button onclick="App.imprimirReporte()">PDF / imprimir</button>
+    <button onclick="App.resumenWhatsApp()">Resumen WhatsApp</button>
+    <button onclick="App.cerrarReporte()">Cerrar</button>
+  </div>
+  <iframe id="frm-rep" title="Reporte"></iframe>
+</div>
+
+<div id="aviso"></div>
+
+<script src="logo.js"></script>
+<script src="calculo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

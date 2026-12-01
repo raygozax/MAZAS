@@ -1,0 +1,56 @@
+ENSAMBLE DE MAZAS — APP PARA TELÉFONO (aplicación web instalable)
+=================================================================
+
+IMPORTANTE: una app web no se instala abriendo un archivo enviado por correo.
+Se publica una sola vez en internet (gratis) y a los supervisores se les manda
+el ENLACE por WhatsApp o correo. Al abrirlo se instala y queda con su ícono.
+Después funciona sin internet.
+
+PASO 1. PUBLICAR LA APP (una sola vez, desde la PC)
+  1. Descomprima EnsambleMazasMovil.zip. Debe quedar la carpeta
+     "EnsambleMazasMovil" con index.html, app.js, calculo.js, logo.js,
+     manifest.webmanifest, sw.js y los íconos.
+  2. Entre a https://app.netlify.com/drop y cree una cuenta gratuita
+     (con correo o Google). Sin cuenta, el sitio se borra en una hora.
+  3. Arrastre la carpeta "EnsambleMazasMovil" a la página.
+  4. Netlify le da una dirección como https://nombre-raro-123.netlify.app
+     En la configuración del sitio puede cambiar el nombre, por ejemplo
+     https://ensamble-mazas-atradium.netlify.app
+  La página no contiene datos de ensambles: cada teléfono guarda los suyos.
+
+PASO 2. INSTALAR EN CADA TELÉFONO
+  Mande el enlace por WhatsApp o correo.
+  Android:  ábralo con Chrome. Aparece "Instalar app"; si no aparece, toque
+            el menú ⋮ > "Instalar aplicación" (o "Agregar a pantalla principal").
+  iPhone:   ábralo con Safari > botón Compartir > "Agregar a inicio".
+  La primera vez pide el nombre completo del supervisor (sale en
+  "Supervisor capturó datos"). Se cambia en Guardados > Cambiar mi nombre.
+
+USO EN PLANTA
+  Datos > Ajustes > Presión > Cierre. Todo se calcula al momento.
+  - Guardar: guarda la captura en el teléfono (se puede abrir y corregir después).
+  - Reporte: muestra el reporte completo. "Compartir" lo manda como archivo por
+    WhatsApp o correo (se abre en cualquier navegador); "PDF / imprimir" permite
+    guardarlo en PDF; "Resumen WhatsApp" manda un texto corto.
+  - Presión > Durante el ensamble: capture lo que falta y la presión leída y
+    sale DENTRO / ARRIBA DEL MÁXIMO / ABAJO DEL MÍNIMO.
+
+PASAR LAS CAPTURAS A LA PC
+  1. En el teléfono: Guardados > "Exportar capturas para PC" y mande el archivo
+     .json por WhatsApp o correo a la PC.
+  2. En el programa de PC (v1.6 o posterior): pestaña 4 Historial >
+     "Importar desde teléfono..." y elija el archivo. Las capturas que ya
+     estaban no se duplican, así que puede exportar todo cada vez.
+
+ACTUALIZAR LA APP
+  Arrastre la carpeta nueva en la sección de publicaciones (Deploys) del mismo
+  sitio en Netlify. Los teléfonos toman la versión nueva al abrir la app con
+  internet; las capturas guardadas se conservan.
+
+NOTAS
+  - Las capturas viven en el navegador del teléfono. Si se borran los datos de
+    Chrome o se desinstala la app, se pierden: exporte a la PC con frecuencia.
+  - Los parámetros del cálculo son los del procedimiento (los mismos valores
+    iniciales del programa de PC). Al importar en la PC, las presiones se
+    recalculan con los parámetros de la PC.
+  - Válido solo para flecha de acero SAE 1045 forjado y camisa de hierro gris 3M.

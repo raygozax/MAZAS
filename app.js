@@ -1,7 +1,23 @@
 /* Ensamble de Mazas — app de captura para teléfono */
 (function () {
   "use strict";
-  var K_REG = "em_registros", K_BORR = "em_borrador", K_NOM = "em_nombre";
+  var K_REG = "em_registros", K_BORR = "em_borrador", K_NOM = "em_nombre", K_SES = "em_sesion";
+  // Usuarios de acceso: contraseña guardada como huella SHA-256 con sal (no en texto).
+  var USUARIOS = {
+      "admin": {
+          "sal": "6bce54a95070c917",
+          "hash": "ee65533f3fb547399314aaab944fb86e353894d9bbebce488387d303502d7af4"
+      },
+      "raygoza": {
+          "sal": "547c56c0da3f47a8",
+          "hash": "4e7ed8dde4475c308a7d0b59de8ebf84270551dcdcc8753a85a36adb5d4e7ee6"
+      },
+      "maquinados": {
+          "sal": "15fdca8967c27247",
+          "hash": "e1a90d13ec0b545dcce8162bbbf198324b0204a91a668101838fe39982827f40"
+      }
+  };
+  var usuario = null;
   var datos, idActual = null, res = null, tm = null;
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
@@ -13,7 +29,7 @@
     catch (e) { aviso("No se pudo guardar en el teléfono: " + e.message); return false; }
   }
   function registros() { return leer(K_REG, []); }
-  function nombre() { return leer(K_NOM, ""); }
+  function nombre() { return usuario ? leer(K_NOM + "_" + usuario, "") : ""; }
 
   function aviso(t) {
     var a = $("#aviso"); a.textContent = t; a.style.display = "block";
@@ -378,7 +394,7 @@
 
   // ------------------------------------------------------------ nombre
   function pedirNombre(cancelable) {
-    $("#in-nombre").value = nombre();
+    $("#in-nombre").value = nombre() || leer(K_NOM, "");
     $("#b-nombre-cancel").style.display = cancelable ? "" : "none";
     $("#m-nombre").classList.add("on");
     setTimeout(function () { $("#in-nombre").focus(); }, 100);
@@ -386,7 +402,7 @@
   function guardarNombre() {
     var n = $("#in-nombre").value.trim();
     if (!n) { aviso("Capture su nombre completo."); return; }
-    escribir(K_NOM, n);
+    escribir(K_NOM + "_" + usuario, n);
     txt("usr", n);
     if (datos && (!datos.supervisor_captura || !idActual)) { datos.supervisor_captura = n; pintarForm(); recalc(); }
     cerrarModal("m-nombre");
@@ -396,19 +412,67 @@
 
   function todoSi() { CM.CHECKLIST.forEach(function (c) { datos.checklist[c[0]].estado = "Sí"; }); pintarCheck(); recalc(); }
 
+  // ------------------------------------------------------------ acceso
+  function huella(texto) {
+    if (!(window.crypto && crypto.subtle)) return Promise.reject(new Error("Este navegador no permite verificar la contraseña."));
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto)).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+    });
+  }
+
+  var fallos = 0, bloqueoHasta = 0;
+  function entrarClick() {
+    var u = $("#lg-usuario").value.trim().toLowerCase(), pw = $("#lg-clave").value, msg = $("#lg-msg");
+    if (Date.now() < bloqueoHasta) { msg.textContent = "Demasiados intentos. Espere unos segundos."; return; }
+    var reg = USUARIOS[u];
+    huella((reg ? reg.sal : "x") + pw).then(function (h) {
+      if (reg && h === reg.hash) {
+        fallos = 0;
+        try { sessionStorage.setItem(K_SES, u); } catch (e) {}
+        $("#lg-clave").value = "";
+        entrar(u);
+      } else {
+        fallos++;
+        if (fallos >= 5) { bloqueoHasta = Date.now() + 30000; fallos = 0; msg.textContent = "Usuario o contraseña incorrectos. Espere 30 segundos."; }
+        else msg.textContent = "Usuario o contraseña incorrectos.";
+        $("#lg-clave").value = ""; $("#lg-clave").focus();
+      }
+    }).catch(function (e) { msg.textContent = e.message; });
+  }
+
+  function entrar(u) {
+    usuario = u;
+    $("#login").classList.remove("on");
+    var b = leer(K_BORR, null);
+    if (b && b.datos) cargar(b.datos, b.id); else cargar(nuevaDatos(), null);
+    txt("usr", nombre() || u);
+    if (!nombre()) pedirNombre(false);
+  }
+
+  function cerrarSesion() {
+    confirmar("Cerrar sesión", "¿Salir de la app? Para volver a entrar se pedirá usuario y contraseña.", function () {
+      try { sessionStorage.removeItem(K_SES); } catch (e) {}
+      location.reload();
+    });
+  }
+
   // ------------------------------------------------------------ inicio
   function iniciar() {
     construir();
-    var b = leer(K_BORR, null);
-    if (b && b.datos) cargar(b.datos, b.id); else cargar(nuevaDatos(), null);
-    txt("usr", nombre());
-    if (!nombre()) pedirNombre(false);
+    $("#lg-logo").src = window.LOGO_LETRAS;
+    $("#lg-entrar").onclick = entrarClick;
+    $("#lg-clave").addEventListener("keydown", function (e) { if (e.key === "Enter") entrarClick(); });
+    $("#lg-usuario").addEventListener("keydown", function (e) { if (e.key === "Enter") $("#lg-clave").focus(); });
+    var ses = null;
+    try { ses = sessionStorage.getItem(K_SES); } catch (e) {}
+    if (ses && USUARIOS[ses]) entrar(ses);
+    else { $("#login").classList.add("on"); setTimeout(function () { $("#lg-usuario").focus(); }, 150); }
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
     if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () {});
   }
 
   window.App = { nueva: nueva, guardar: guardar, verReporte: verReporte, cerrarReporte: cerrarReporte, compartirReporte: compartirReporte,
     imprimirReporte: imprimirReporte, resumenWhatsApp: resumenWhatsApp, exportar: exportar, pedirNombre: pedirNombre,
-    guardarNombre: guardarNombre, cerrarModal: cerrarModal, todoSi: todoSi, acerca: acerca, _estado: function () { return { datos: datos, res: res, id: idActual }; } };
+    guardarNombre: guardarNombre, cerrarModal: cerrarModal, todoSi: todoSi, acerca: acerca, cerrarSesion: cerrarSesion, _estado: function () { return { datos: datos, res: res, id: idActual }; } };
   document.addEventListener("DOMContentLoaded", iniciar);
 })();

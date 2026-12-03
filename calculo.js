@@ -5,7 +5,7 @@
 (function (global) {
   "use strict";
 
-  var VERSION = "1.1-movil";
+  var VERSION = "1.2-movil";
   var LETRAS = "ABCD";
   var NOMBRES_MARCAS = ["1/4", "1/2", "3/4", "Final"];
   var FRAC_MARCAS = [0.25, 0.5, 0.75, 1.0];

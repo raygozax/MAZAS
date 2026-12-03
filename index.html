@@ -102,6 +102,17 @@ nav button.on { color:var(--azul); }
 #visor .barra { display:flex; gap:6px; padding: calc(env(safe-area-inset-top) + 8px) 8px 8px; border-bottom:1px solid var(--borde); flex-wrap:wrap; }
 #visor .barra button { flex:1; min-width:30%; padding:9px 4px; font-size:13px; }
 #visor iframe { flex:1; border:none; width:100%; }
+#login { position:fixed; inset:0; z-index:90; background:#fff; display:none; flex-direction:column; align-items:center;
+  justify-content:center; padding:24px; }
+#login.on { display:flex; }
+#login .caja { width:100%; max-width:360px; text-align:center; }
+#login img { width:80%; max-width:280px; margin-bottom:10px; }
+#login h1 { font-size:20px; color:var(--azul); margin:6px 0 2px; }
+#login p { color:#666; margin:0 0 18px; font-size:14px; }
+#login label { display:block; text-align:left; font-size:13px; color:#444; margin:10px 0 3px; }
+#login input { background:#fff; text-align:center; }
+#login button { width:100%; margin-top:16px; }
+#lg-msg { color:#c62828; font-weight:600; font-size:14px; min-height:20px; margin-top:10px; }
 #aviso { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 78px); transform:translateX(-50%); z-index:70;
   background:#222; color:#fff; padding:10px 16px; border-radius:20px; font-size:14px; display:none; max-width:90%; text-align:center; }
 .mini { font-size:12px; color:#666; margin-top:4px; }
@@ -247,6 +258,7 @@ nav button.on { color:var(--azul); }
       <h2>Configuración</h2>
       <button style="width:100%" onclick="App.pedirNombre(true)">Cambiar mi nombre</button>
       <button style="width:100%;margin-top:8px" onclick="App.acerca()">Acerca de</button>
+      <button class="peligro" style="width:100%;margin-top:8px" onclick="App.cerrarSesion()">Cerrar sesión</button>
       <p class="mini">Los datos se guardan solo en este teléfono. Exporte con frecuencia para no perderlos si se borran los datos del navegador.</p>
     </div>
     <p class="pie">Ensamble de Mazas (teléfono) · <span id="ver"></span><br>Derechos reservados M3M / Atradium 2026<br>Designed by Raygoza</p>
@@ -302,6 +314,20 @@ nav button.on { color:var(--azul); }
 </div>
 
 <div id="aviso"></div>
+
+<div id="login">
+  <div class="caja">
+    <img id="lg-logo" alt="Atradium">
+    <h1>Ensamble de Mazas 3M</h1>
+    <p>Ajustes y presiones de ensamble en frío (I-MA-08)</p>
+    <label for="lg-usuario">Usuario</label>
+    <input id="lg-usuario" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <label for="lg-clave">Contraseña</label>
+    <input id="lg-clave" type="password" autocomplete="current-password">
+    <button class="pri" id="lg-entrar">Entrar</button>
+    <div id="lg-msg"></div>
+  </div>
+</div>
 
 <script src="logo.js"></script>
 <script src="calculo.js"></script>
